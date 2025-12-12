@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CRUD Demo</title>
+  <style>
+    body{font-family:Arial;margin:20px}
+    input,button{padding:8px;margin:4px}
+    .item{border:1px solid #ddd;padding:8px;margin:8px 0}
+  </style>
+</head>
+<body>
+  <h1>Products CRUD</h1>
+  <div>
+    <input id="name" placeholder="name" />
+    <input id="price" type="number" placeholder="price" />
+    <input id="qty" type="number" placeholder="quantity" />
+    <button id="create">Create</button>
+  </div>
+  <h2>Products</h2>
+  <div id="list"></div>
+
+  <script>
+    const API = 'http://localhost:3000';
+    async function fetchAll(){
+      const res = await fetch(API + '/products');
+      const items = await res.json();
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      items.forEach(i => {
+        const el = document.createElement('div');
+        el.className = 'item';
+        el.innerHTML = `<strong>${i.name}</strong> (id: ${i.id})<br/>price: ${i.price} qty: ${i.quantity}<br/>
+          <button onclick="del(${i.id})">Delete</button>
+          <button onclick="edit(${i.id})">Edit</button>`;
+        list.appendChild(el);
+      });
+    }
+    async function create(){
+      const name = document.getElementById('name').value;
+      const price = Number(document.getElementById('price').value);
+      const qty = Number(document.getElementById('qty').value);
+      await fetch(API + '/products', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,price,quantity:qty})});
+      fetchAll();
+    }
+    async function del(id){
+      await fetch(API + '/products/' + id, {method:'DELETE'});
+      fetchAll();
+    }
+    function edit(id){
+      const newName = prompt('New name');
+      const newPrice = prompt('New price');
+      const newQty = prompt('New quantity');
+      if (newName !== null) {
+        fetch(API + '/products/' + id, {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:newName,price:Number(newPrice)||0,quantity:Number(newQty)||0})}).then(()=>fetchAll());
+      }
+    }
+    document.getElementById('create').addEventListener('click', create);
+    fetchAll();
+  </script>
+</body>
+</html>
